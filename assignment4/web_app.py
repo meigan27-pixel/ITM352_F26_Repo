@@ -5,8 +5,14 @@ from pathlib import Path
 
 from flask import Flask, abort, redirect, render_template, request, session, url_for
 
+if __package__:
+    from .auth import auth, login_required
+else:
+    from auth import auth, login_required
+
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY", "assignment4-development-key")
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32)
+app.register_blueprint(auth)
 
 DATA_DIR = Path(__file__).resolve().parent
 IDOL_MBTI_FILE = DATA_DIR / "idol_mbti.json"
@@ -41,14 +47,20 @@ def empty_user_mbti():
     }
 
 
-def load_user_mbti():
+def load_all_user_mbti():
     with USER_MBTI_FILE.open(encoding="utf-8") as file:
         return json.load(file)
 
 
-def save_user_mbti(user_mbti):
+def load_user_mbti(username):
+    return load_all_user_mbti()[username]
+
+
+def save_user_mbti(username, user_mbti):
+    all_user_mbti = load_all_user_mbti()
+    all_user_mbti[username] = user_mbti
     with USER_MBTI_FILE.open("w", encoding="utf-8") as file:
-        json.dump(user_mbti, file, indent=4)
+        json.dump(all_user_mbti, file, indent=4)
 
 
 def get_winning_letters(user_mbti):
@@ -85,12 +97,13 @@ def find_idol_match(result_type, idols):
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    return render_template("index.html", username=session.get("username"))
 
 
 @app.route("/start")
+@login_required
 def start_quiz():
-    save_user_mbti(empty_user_mbti())
+    save_user_mbti(session["username"], empty_user_mbti())
     question_order = list(range(len(QUESTIONS)))
     random.shuffle(question_order)
     session["question_order"] = question_order
@@ -100,6 +113,7 @@ def start_quiz():
 
 
 @app.route("/quiz")
+@login_required
 def quiz():
     if (
         "current" not in session
@@ -121,6 +135,7 @@ def quiz():
 
 
 @app.route("/submit", methods=["POST"])
+@login_required
 def submit():
     if (
         "current" not in session
@@ -137,7 +152,8 @@ def submit():
     if answer not in valid_ratings:
         abort(400, description="Choose one of the scale options shown.")
 
-    user_mbti = load_user_mbti()
+    username = session["username"]
+    user_mbti = load_user_mbti(username)
     score = int(answer) - 3
     dimension = question["dimension"]
     agree_letter = question["agree_letter"]
@@ -145,7 +161,7 @@ def submit():
         user_mbti[dimension][agree_letter] += score
     elif score < 0:
         user_mbti[dimension][opposites[agree_letter]] += abs(score)
-    save_user_mbti(user_mbti)
+    save_user_mbti(username, user_mbti)
 
     session["current"] = current + 1
     if session["current"] == len(question_order):
@@ -155,11 +171,12 @@ def submit():
 
 
 @app.route("/results")
+@login_required
 def results():
     if not session.get("quiz_finished"):
         return redirect(url_for("home"))
 
-    user_mbti = load_user_mbti()
+    user_mbti = load_user_mbti(session["username"])
     winning_letters = get_winning_letters(user_mbti)
     result_type = "".join(winning_letters.values())
     with IDOL_MBTI_FILE.open(encoding="utf-8") as file:

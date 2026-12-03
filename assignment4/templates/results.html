@@ -7,6 +7,7 @@
 </head>
 <body>
     <main>
+        <p>Logged in as {{ session.username }}</p>
         <h1>Your type is {{ result_type }}</h1>
 
         {% if exact_match %}
@@ -17,6 +18,9 @@
         <p>{{ match[0] }} - {{ match[1] }}</p>
 
         <a href="{{ url_for('start_quiz') }}">Take the quiz again</a>
+        <form action="{{ url_for('auth.logout') }}" method="post">
+            <button type="submit">Log out</button>
+        </form>
     </main>
 </body>
 </html>
