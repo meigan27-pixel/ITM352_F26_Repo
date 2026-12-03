@@ -1,0 +1,91 @@
+{
+  "scale": [
+    {"value": 1, "text": "Strongly disagree"},
+    {"value": 2, "text": "Disagree"},
+    {"value": 3, "text": "Neutral"},
+    {"value": 4, "text": "Agree"},
+    {"value": 5, "text": "Strongly agree"}
+  ],
+  "questions": [
+    {
+      "dimension": "EI",
+      "agree_letter": "E",
+      "question": "I feel energized after spending time with a group of people."
+    },
+    {
+      "dimension": "EI",
+      "agree_letter": "E",
+      "question": "I tend to think out loud when I am working through an idea."
+    },
+    {
+      "dimension": "EI",
+      "agree_letter": "I",
+      "question": "I prefer to reflect on my thoughts before sharing them with others."
+    },
+    {
+      "dimension": "EI",
+      "agree_letter": "I",
+      "question": "I feel more comfortable spending time alone than in large groups."
+    },
+    {
+      "dimension": "SN",
+      "agree_letter": "S",
+      "question": "I pay close attention to concrete facts and specific details."
+    },
+    {
+      "dimension": "SN",
+      "agree_letter": "N",
+      "question": "I am more interested in exploring possibilities than focusing on practical details."
+    },
+    {
+      "dimension": "SN",
+      "agree_letter": "S",
+      "question": "I learn best from practical examples and step-by-step instructions."
+    },
+    {
+      "dimension": "SN",
+      "agree_letter": "N",
+      "question": "I naturally look for patterns and what they could mean for the future."
+    },
+    {
+      "dimension": "TF",
+      "agree_letter": "T",
+      "question": "I rely on logic and consistency when making important decisions."
+    },
+    {
+      "dimension": "TF",
+      "agree_letter": "F",
+      "question": "I give strong consideration to how a decision will affect other people."
+    },
+    {
+      "dimension": "TF",
+      "agree_letter": "T",
+      "question": "I value direct, objective feedback, even when it may be uncomfortable."
+    },
+    {
+      "dimension": "TF",
+      "agree_letter": "F",
+      "question": "It is important that my decisions align with my personal values."
+    },
+    {
+      "dimension": "JP",
+      "agree_letter": "J",
+      "question": "I feel more comfortable when plans and schedules are settled in advance."
+    },
+    {
+      "dimension": "JP",
+      "agree_letter": "P",
+      "question": "I prefer to keep my plans flexible and adapt as things change."
+    },
+    {
+      "dimension": "JP",
+      "agree_letter": "J",
+      "question": "I like to finish tasks ahead of the deadline."
+    },
+    {
+      "dimension": "JP",
+      "agree_letter": "P",
+      "question": "I would rather adapt as things happen than follow a fixed plan."
+    }
+  ]
+}

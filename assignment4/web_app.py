@@ -1,0 +1,178 @@
+import json
+import os
+import random
+from pathlib import Path
+
+from flask import Flask, abort, redirect, render_template, request, session, url_for
+
+app = Flask(__name__)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "assignment4-development-key")
+
+DATA_DIR = Path(__file__).resolve().parent
+IDOL_MBTI_FILE = DATA_DIR / "idol_mbti.json"
+USER_MBTI_FILE = DATA_DIR / "user_mbti.json"
+QUESTIONS_FILE = DATA_DIR / "questions.json"
+OPPOSITES_FILE = DATA_DIR / "opposites.json"
+
+with OPPOSITES_FILE.open(encoding="utf-8") as file:
+    opposites = json.load(file)
+
+DIMENSIONS = {
+    "EI": ("E", "I"),
+    "SN": ("S", "N"),
+    "TF": ("T", "F"),
+    "JP": ("J", "P"),
+}
+
+def load_questions():
+    with QUESTIONS_FILE.open(encoding="utf-8") as file:
+        return json.load(file)
+
+
+QUESTION_DATA = load_questions()
+QUESTIONS = QUESTION_DATA["questions"]
+SCALE = QUESTION_DATA["scale"]
+
+
+def empty_user_mbti():
+    return {
+        dimension: {letter: 0 for letter in letters}
+        for dimension, letters in DIMENSIONS.items()
+    }
+
+
+def load_user_mbti():
+    with USER_MBTI_FILE.open(encoding="utf-8") as file:
+        return json.load(file)
+
+
+def save_user_mbti(user_mbti):
+    with USER_MBTI_FILE.open("w", encoding="utf-8") as file:
+        json.dump(user_mbti, file, indent=4)
+
+
+def get_winning_letters(user_mbti):
+    return {
+        dimension: max(
+            letters,
+            key=lambda letter: user_mbti[dimension][letter],
+        )
+        for dimension, letters in DIMENSIONS.items()
+    }
+
+
+def find_idol_match(result_type, idols):
+    exact_match = next(
+        (
+            (name, idol_type)
+            for name, idol_type in idols.items()
+            if idol_type == result_type
+        ),
+        None,
+    )
+    if exact_match is not None:
+        return exact_match, True
+
+    closest_match = min(
+        idols.items(),
+        key=lambda idol: sum(
+            user_letter != idol_letter
+            for user_letter, idol_letter in zip(result_type, idol[1])
+        ),
+    )
+    return closest_match, False
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/start")
+def start_quiz():
+    save_user_mbti(empty_user_mbti())
+    question_order = list(range(len(QUESTIONS)))
+    random.shuffle(question_order)
+    session["question_order"] = question_order
+    session["current"] = 0
+    session["quiz_finished"] = False
+    return redirect(url_for("quiz"))
+
+
+@app.route("/quiz")
+def quiz():
+    if (
+        "current" not in session
+        or "question_order" not in session
+        or session.get("quiz_finished")
+    ):
+        return redirect(url_for("home"))
+
+    current = session["current"]
+    question_order = session["question_order"]
+    question = QUESTIONS[question_order[current]]
+    return render_template(
+        "quiz.html",
+        question=question,
+        question_number=current + 1,
+        total=len(question_order),
+        scale=SCALE,
+    )
+
+
+@app.route("/submit", methods=["POST"])
+def submit():
+    if (
+        "current" not in session
+        or "question_order" not in session
+        or session.get("quiz_finished")
+    ):
+        return redirect(url_for("home"))
+
+    current = session["current"]
+    question_order = session["question_order"]
+    question = QUESTIONS[question_order[current]]
+    answer = request.form.get("answer")
+    valid_ratings = {str(choice["value"]) for choice in SCALE}
+    if answer not in valid_ratings:
+        abort(400, description="Choose one of the scale options shown.")
+
+    user_mbti = load_user_mbti()
+    score = int(answer) - 3
+    dimension = question["dimension"]
+    agree_letter = question["agree_letter"]
+    if score > 0:
+        user_mbti[dimension][agree_letter] += score
+    elif score < 0:
+        user_mbti[dimension][opposites[agree_letter]] += abs(score)
+    save_user_mbti(user_mbti)
+
+    session["current"] = current + 1
+    if session["current"] == len(question_order):
+        session["quiz_finished"] = True
+        return redirect(url_for("results"))
+    return redirect(url_for("quiz"))
+
+
+@app.route("/results")
+def results():
+    if not session.get("quiz_finished"):
+        return redirect(url_for("home"))
+
+    user_mbti = load_user_mbti()
+    winning_letters = get_winning_letters(user_mbti)
+    result_type = "".join(winning_letters.values())
+    with IDOL_MBTI_FILE.open(encoding="utf-8") as file:
+        idols = json.load(file)
+    match, exact_match = find_idol_match(result_type, idols)
+
+    return render_template(
+        "results.html",
+        result_type=result_type,
+        match=match,
+        exact_match=exact_match,
+    )
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

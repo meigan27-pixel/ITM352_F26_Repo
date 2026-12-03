@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Personality Quiz - Question {{ question_number }}</title>
+</head>
+<body>
+    <main>
+        <p>Question {{ question_number }} of {{ total }}</p>
+        <p>Choose how much you agree or disagree with the statement.</p>
+        <h1>{{ question.question }}</h1>
+        <form action="{{ url_for('submit') }}" method="post">
+            {% for choice in scale %}
+                <p>
+                    <label>
+                        <input type="radio" name="answer" value="{{ choice.value }}" required>
+                        {{ choice.text }}
+                    </label>
+                </p>
+            {% endfor %}
+            <button type="submit">Next</button>
+        </form>
+    </main>
+</body>
+</html>

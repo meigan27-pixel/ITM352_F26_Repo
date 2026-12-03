@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your Personality Result</title>
+</head>
+<body>
+    <main>
+        <h1>Your type is {{ result_type }}</h1>
+
+        {% if exact_match %}
+            <p>Your exact idol match:</p>
+        {% else %}
+            <p>No idol has your exact type. Your closest idol match is:</p>
+        {% endif %}
+        <p>{{ match[0] }} - {{ match[1] }}</p>
+
+        <a href="{{ url_for('start_quiz') }}">Take the quiz again</a>
+    </main>
+</body>
+</html>
