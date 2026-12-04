@@ -9,6 +9,14 @@
     <main>
         <p>Logged in as {{ session.username }}</p>
         <h1>Your type is {{ result_type }}</h1>
+        <p>{{ type_description }}</p>
+
+        <h2>What your letters mean</h2>
+        <ul>
+            {% for letter, description in result_descriptions %}
+                <li><strong>{{ letter }}:</strong> {{ description }}</li>
+            {% endfor %}
+        </ul>
 
         {% if exact_match %}
             <p>Your exact idol match:</p>

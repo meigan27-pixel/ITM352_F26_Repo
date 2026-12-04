@@ -19,6 +19,7 @@ IDOL_MBTI_FILE = DATA_DIR / "idol_mbti.json"
 USER_MBTI_FILE = DATA_DIR / "user_mbti.json"
 QUESTIONS_FILE = DATA_DIR / "questions.json"
 OPPOSITES_FILE = DATA_DIR / "opposites.json"
+LETTER_DESCRIPTIONS_FILE = DATA_DIR / "letter_descriptions.json"
 
 with OPPOSITES_FILE.open(encoding="utf-8") as file:
     opposites = json.load(file)
@@ -93,6 +94,11 @@ def find_idol_match(result_type, idols):
         ),
     )
     return closest_match, False
+
+
+def load_letter_descriptions():
+    with LETTER_DESCRIPTIONS_FILE.open(encoding="utf-8") as file:
+        return json.load(file)
 
 
 @app.route("/")
@@ -182,10 +188,18 @@ def results():
     with IDOL_MBTI_FILE.open(encoding="utf-8") as file:
         idols = json.load(file)
     match, exact_match = find_idol_match(result_type, idols)
+    letter_descriptions = load_letter_descriptions()
+    type_description = letter_descriptions["MBTI_TYPES"][result_type]
+    result_descriptions = [
+        (letter, letter_descriptions[letter])
+        for letter in result_type
+    ]
 
     return render_template(
         "results.html",
         result_type=result_type,
+        type_description=type_description,
+        result_descriptions=result_descriptions,
         match=match,
         exact_match=exact_match,
     )
