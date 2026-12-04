@@ -18,11 +18,7 @@ DATA_DIR = Path(__file__).resolve().parent
 IDOL_MBTI_FILE = DATA_DIR / "idol_mbti.json"
 USER_MBTI_FILE = DATA_DIR / "user_mbti.json"
 QUESTIONS_FILE = DATA_DIR / "questions.json"
-OPPOSITES_FILE = DATA_DIR / "opposites.json"
 LETTER_DESCRIPTIONS_FILE = DATA_DIR / "letter_descriptions.json"
-
-with OPPOSITES_FILE.open(encoding="utf-8") as file:
-    opposites = json.load(file)
 
 DIMENSIONS = {
     "EI": ("E", "I"),
@@ -30,6 +26,15 @@ DIMENSIONS = {
     "TF": ("T", "F"),
     "JP": ("J", "P"),
 }
+
+def opposite_letter(letter):
+    return next(
+        other_letter
+        for letters in DIMENSIONS.values()
+        if letter in letters
+        for other_letter in letters
+        if other_letter != letter
+    )
 
 def load_questions():
     with QUESTIONS_FILE.open(encoding="utf-8") as file:
@@ -166,7 +171,7 @@ def submit():
     if score > 0:
         user_mbti[dimension][agree_letter] += score
     elif score < 0:
-        user_mbti[dimension][opposites[agree_letter]] += abs(score)
+        user_mbti[dimension][opposite_letter(agree_letter)] += abs(score)
     save_user_mbti(username, user_mbti)
 
     session["current"] = current + 1
