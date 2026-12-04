@@ -15,10 +15,8 @@ app.secret_key = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32)
 app.register_blueprint(auth)
 
 DATA_DIR = Path(__file__).resolve().parent
-IDOL_MBTI_FILE = DATA_DIR / "idol_mbti.json"
 USER_MBTI_FILE = DATA_DIR / "user_mbti.json"
-QUESTIONS_FILE = DATA_DIR / "questions.json"
-LETTER_DESCRIPTIONS_FILE = DATA_DIR / "letter_descriptions.json"
+MBTI_FILE = DATA_DIR / "mbti.json"
 
 DIMENSIONS = {
     "EI": ("E", "I"),
@@ -36,14 +34,11 @@ def opposite_letter(letter):
         if other_letter != letter
     )
 
-def load_questions():
-    with QUESTIONS_FILE.open(encoding="utf-8") as file:
-        return json.load(file)
+with MBTI_FILE.open(encoding="utf-8") as file:
+    MBTI_CONFIG = json.load(file)
 
-
-QUESTION_DATA = load_questions()
-QUESTIONS = QUESTION_DATA["questions"]
-SCALE = QUESTION_DATA["scale"]
+QUESTIONS = MBTI_CONFIG["questions"]
+SCALE = MBTI_CONFIG["scale"]
 
 
 def empty_user_mbti():
@@ -99,11 +94,6 @@ def find_idol_match(result_type, idols):
         ),
     )
     return closest_match, False
-
-
-def load_letter_descriptions():
-    with LETTER_DESCRIPTIONS_FILE.open(encoding="utf-8") as file:
-        return json.load(file)
 
 
 @app.route("/")
@@ -190,13 +180,10 @@ def results():
     user_mbti = load_user_mbti(session["username"])
     winning_letters = get_winning_letters(user_mbti)
     result_type = "".join(winning_letters.values())
-    with IDOL_MBTI_FILE.open(encoding="utf-8") as file:
-        idols = json.load(file)
-    match, exact_match = find_idol_match(result_type, idols)
-    letter_descriptions = load_letter_descriptions()
-    type_description = letter_descriptions["MBTI_TYPES"][result_type]
+    match, exact_match = find_idol_match(result_type, MBTI_CONFIG["idols"])
+    type_description = MBTI_CONFIG["mbti_types"][result_type]
     result_descriptions = [
-        (letter, letter_descriptions[letter])
+        (letter, MBTI_CONFIG["letters"][letter])
         for letter in result_type
     ]
 
