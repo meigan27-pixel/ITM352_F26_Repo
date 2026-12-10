@@ -18,12 +18,27 @@
             {% endfor %}
         </ul>
 
-        {% if exact_match %}
-            <p>Your exact idol match:</p>
+        {% if matching_idols %}
+            <p>These idols share your MBTI type. Choose your idol match:</p>
+            <form action="{{ url_for('choose_idol') }}" method="post">
+                <label for="idol_id">Idol</label>
+                <select id="idol_id" name="idol_id" required>
+                    {% for idol in matching_idols %}
+                        <option value="{{ idol.id }}"
+                            {% if selected_idol and selected_idol.id == idol.id %}selected{% endif %}>
+                            {{ idol.name }} ({{ idol.group }}) - {{ idol.mbti }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Choose idol</button>
+            </form>
+            {% if selected_idol %}
+                <p>Your chosen idol: {{ selected_idol.name }} ({{ selected_idol.group }})</p>
+            {% endif %}
         {% else %}
             <p>No idol has your exact type. Your closest idol match is:</p>
+            <p>{{ closest_idol.name }} ({{ closest_idol.group }}) - {{ closest_idol.mbti }}</p>
         {% endif %}
-        <p>{{ match[0] }} - {{ match[1] }}</p>
 
         <a href="{{ url_for('start_quiz') }}">Take the quiz again</a>
         <form action="{{ url_for('auth.logout') }}" method="post">
