@@ -1,24 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Idol Personality Quiz</title>
-</head>
-<body>
-    <main>
-        <h1>Idol Personality Quiz</h1>
-        <p>Answer 12 questions to find your four-letter personality type and the closest matching idol.</p>
-        {% if username %}
-            <p>Welcome, {{ username }}!</p>
-            <a href="{{ url_for('start_quiz') }}">Start the quiz</a>
-            <form action="{{ url_for('auth.logout') }}" method="post">
-                <button type="submit">Log out</button>
-            </form>
-        {% else %}
-            <a href="{{ url_for('auth.login') }}">Log in</a>
-            <a href="{{ url_for('auth.register') }}">Register</a>
-        {% endif %}
-    </main>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}BANGTAN Match MBTI Quiz{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">PERSONALITY QUIZ</p>
+    <h1>Which BTS member matches your personality?</h1>
+    <p>Answer a few questions to discover your MBTI type and find a member with a matching personality.</p>
+    {% if username %}
+        <a class="button" href="{{ url_for('start_quiz') }}">Start the quiz</a>
+    {% else %}
+        <p>Log in or register to save your quiz results.</p>
+        <a class="button" href="{{ url_for('auth.register') }}">Create an account</a>
+    {% endif %}
+    <p><a class="button" href="{{ url_for('game') }}">Play the bonus game</a></p>
+{% endblock %}

@@ -153,6 +153,15 @@ def home():
     return render_template("index.html", username=session.get("username"))
 
 
+@app.route("/game")
+def game():
+    player_image_url = url_for("static", filename="my_photo.png")
+    return render_template(
+        "game.html",
+        player_image_url=player_image_url,
+    )
+
+
 @app.route("/start")
 @login_required
 def start_quiz():
