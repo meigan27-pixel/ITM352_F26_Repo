@@ -59,6 +59,15 @@ def parse_mbti_types(value):
 def load_idols():
     with IDOL_CSV_FILE.open(encoding="utf-8", newline="") as file:
         reader = csv.DictReader(file)
+        if reader.fieldnames:
+            field_aliases = {"tjgroup": "group"}
+            normalized_fields = []
+            for field in reader.fieldnames:
+                normalized_field = (field or "").strip().lstrip("\ufeff").casefold()
+                normalized_fields.append(
+                    field_aliases.get(normalized_field, normalized_field)
+                )
+            reader.fieldnames = normalized_fields
         required_fields = ("group", "name", "mbti")
         if not reader.fieldnames or not set(required_fields).issubset(
             reader.fieldnames
