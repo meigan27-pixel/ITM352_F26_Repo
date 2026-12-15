@@ -13,14 +13,10 @@ from urllib.robotparser import RobotFileParser
 USER_AGENT = "ITM352MBTIScraper/1.0 (educational use)"
 REQUEST_TIMEOUT = 20
 GROUP_PAGES = {
-    "TWICE": "https://kprofiles.com/twice-members-profile/",
-    "SEVENTEEN": "https://kprofiles.com/seventeen-members-profile/",
+    "CORTIS": "https://kprofiles.com/cortis-members-profile/",
     "BTS": "https://kprofiles.com/bts-bangtan-boys-members-profile/",
-    "Stray Kids": "https://kprofiles.com/stray-kids-members-profile/",
     "ILLIT": "https://kprofiles.com/illit-members-profile/",
 }
-EXCLUDED_MEMBERS = {"Stray Kids": {"Kim Woojin"}}
-
 
 class ProfileTextParser(HTMLParser):
     BLOCK_TAGS = {"br", "div", "h1", "h2", "h3", "li", "p"}
@@ -113,10 +109,7 @@ def scrape_groups():
         if index:
             time.sleep(1)
         html = fetch_page(url)
-        excluded = EXCLUDED_MEMBERS.get(group, set())
-        group_idols = [
-            idol for idol in extract_idols(html, group) if idol["name"] not in excluded
-        ]
+        group_idols = extract_idols(html, group)
         if not group_idols:
             raise ValueError(f"No idol names and MBTI types were found for {group}.")
         print(f"Scraped {len(group_idols)} profiles for {group}.")
@@ -134,7 +127,7 @@ def save_csv(idols, output_path):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Scrape idol names and MBTI types from five KProfiles group pages."
+        description="Scrape idol names and MBTI types from three KProfiles group pages."
     )
     parser.add_argument(
         "-o",
